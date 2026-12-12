@@ -1,0 +1,759 @@
+<title>Mandale</title>
+<meta name="claude:search" content="Mandale es una web app para buscar trabajo: subís tu CV, arma tu perfil, encuentra ofertas en LinkedIn que encajan con vos y prepara las postulaciones, tanto de postulación sencilla como en sitios externos de empresas. Revisás la tanda y la extensión del navegador las envía. Estilo profesional y juvenil, azul y blanco, parecido a una red profesional. También se le dice postulador automático o auto-apply.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: red-profesional de trabajo — barra fija arriba, hero con demo viva, prototipo de la app en un "feed" de tarjetas, columnas que se apilan en el teléfono */
+:root{
+  --bg:#F3F1EC; --surface:#FFFFFF; --surface-2:#F8F7F4; --ink:#1B1F23; --muted:#5D6671; --line:#E2DED6;
+  --accent:#0A66C2; --accent-hover:#0954A0; --accent-ink:#FFFFFF; --accent-soft:#E4EEF9;
+  --pop:#FFD15C; --ok:#1E8556; --ok-soft:#E2F3EA; --warn:#A8650E; --warn-soft:#FBF0DC; --bad:#B4412A; --bad-soft:#F9E5E0;
+  --shadow:0 1px 2px rgba(20,30,45,.06),0 4px 16px rgba(20,30,45,.05);
+  --f-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --f-body:"Instrument Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121518; --surface:#1B2025; --surface-2:#171B1F; --ink:#ECEEF1; --muted:#9BA4AE; --line:#2B3239;
+  --accent:#5BA3EE; --accent-hover:#7DB7F2; --accent-ink:#0B1622; --accent-soft:#18293B;
+  --pop:#E6B53C; --ok:#4CC08A; --ok-soft:#16302A; --warn:#E3A64B; --warn-soft:#33281A; --bad:#EE8A72; --bad-soft:#3A221D;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121518; --surface:#1B2025; --surface-2:#171B1F; --ink:#ECEEF1; --muted:#9BA4AE; --line:#2B3239;
+  --accent:#5BA3EE; --accent-hover:#7DB7F2; --accent-ink:#0B1622; --accent-soft:#18293B;
+  --pop:#E6B53C; --ok:#4CC08A; --ok-soft:#16302A; --warn:#E3A64B; --warn-soft:#33281A; --bad:#EE8A72; --bad-soft:#3A221D;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25); color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1140px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.08;text-wrap:balance;margin:0;letter-spacing:-.015em}
+p{margin:0}
+a{color:var(--accent)}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.02em}
+.eyebrow{font-size:.76rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+
+/* nav */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:24px;height:60px}
+.logo{display:flex;align-items:center;gap:9px;font-family:var(--f-display);font-weight:800;font-size:1.3rem;text-decoration:none;color:var(--ink);letter-spacing:-.02em}
+.logo-mark{width:30px;height:30px;border-radius:7px;background:var(--accent);display:grid;place-items:center}
+.logo-mark svg{width:18px;height:18px}
+.nav-links{display:flex;gap:22px;margin-left:auto}
+.nav-links a{color:var(--muted);text-decoration:none;font-weight:500;font-size:.94rem}
+.nav-links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;border-radius:999px;font-weight:600;padding:10px 20px;text-decoration:none;transition:background .15s,transform .15s,box-shadow .15s;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-ghost{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.btn-ghost:hover{background:var(--accent-soft)}
+.btn-quiet{background:transparent;color:var(--muted);padding:8px 12px}
+.btn-quiet:hover{color:var(--ink);background:var(--surface-2)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+@media (max-width:720px){.nav-links{display:none}.nav .btn{margin-left:auto;padding:8px 16px}}
+
+/* hero */
+.hero{padding-block:64px 56px}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(2.4rem,5.4vw,4.1rem);font-weight:800}
+.hero h1 .mark{background:linear-gradient(transparent 62%,var(--pop) 62%,var(--pop) 92%,transparent 92%);padding:0 .08em}
+.hero .lead{font-size:1.15rem;color:var(--muted);max-width:34em;margin-top:20px}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hero-ctas .btn{padding:13px 24px;font-size:1.02rem}
+.proof{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:28px;color:var(--muted);font-size:.9rem}
+.proof span{display:inline-flex;align-items:center;gap:6px}
+.proof svg{width:16px;height:16px;color:var(--ok)}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:40px}.hero{padding-block:40px 40px}}
+
+/* hero demo */
+.demo{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;min-width:0}
+.demo-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
+.demo-head strong{font-family:var(--f-display);font-size:1.05rem}
+.counter{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.counter b{color:var(--ink);font-weight:500}
+.track{height:6px;border-radius:9px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;margin-bottom:14px}
+.track i{display:block;height:100%;width:0;background:var(--accent);border-radius:9px;transition:width .6s ease}
+.demo-list{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+.drow{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;padding:10px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);transition:background .3s,border-color .3s}
+.drow.active{border-color:var(--accent);background:var(--accent-soft)}
+.drow .who{min-width:0}
+.drow .who b{display:block;font-weight:600;font-size:.94rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drow .who small{color:var(--muted);font-size:.8rem}
+.state{font-size:.78rem;font-weight:600;white-space:nowrap}
+.state.wait{color:var(--muted)}
+.state.go{color:var(--accent)}
+.state.done{color:var(--ok)}
+.demo-foot{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:.84rem;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 50%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+/* company avatar */
+.av{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:.95rem;color:#fff;flex:none}
+
+/* chips & pills */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:.76rem;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.pill.easy{background:var(--accent-soft);color:var(--accent)}
+.pill.ext{background:var(--surface-2);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:.86rem;font-weight:500}
+.chip button{border:0;background:none;cursor:pointer;color:var(--muted);padding:0;line-height:1;font-size:1rem}
+.chip button:hover{color:var(--bad)}
+
+/* sections */
+section{padding-block:72px}
+.sec-head{max-width:640px;margin-bottom:36px}
+.sec-head h2{font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:800;margin-top:8px}
+.sec-head p{color:var(--muted);margin-top:12px;font-size:1.06rem}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{position:relative;padding:22px 20px 22px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-family:var(--f-display);font-weight:700;font-size:.95rem;margin-bottom:14px}
+.steps h3{font-size:1.12rem;margin-bottom:6px}
+.steps p{color:var(--muted);font-size:.94rem}
+@media (max-width:900px){.steps{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.steps{grid-template-columns:1fr}}
+
+/* app */
+#app{background:var(--surface-2);border-block:1px solid var(--line)}
+.app-shell{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 12px;overflow-x:auto;scrollbar-width:none}
+.tab{border:0;background:none;padding:15px 14px 13px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2.5px solid transparent;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tab .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:.72rem;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tab[aria-selected="true"] .n{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.tab .badge{font-size:.72rem;background:var(--accent-soft);color:var(--accent);padding:1px 7px;border-radius:999px}
+.panel{padding:24px}
+@media (max-width:600px){.panel{padding:16px}}
+.sample-note{display:flex;gap:10px;align-items:flex-start;font-size:.86rem;color:var(--muted);background:var(--surface-2);border:1px dashed var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:20px}
+
+/* cv panel */
+.cv-grid{display:grid;grid-template-columns:320px 1fr;gap:24px}
+@media (max-width:860px){.cv-grid{grid-template-columns:1fr}}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:28px 20px;border:2px dashed var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;transition:border-color .2s,background .2s;min-height:220px}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop svg{width:40px;height:40px;color:var(--accent)}
+.drop b{font-size:1.02rem}
+.drop small{color:var(--muted)}
+.parse-log{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px;font-size:.88rem}
+.parse-log li{display:flex;gap:8px;align-items:center;animation:in .35s ease both}
+.parse-log svg{width:15px;height:15px;color:var(--ok);flex:none}
+@keyframes in{from{opacity:.0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.profile{border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.profile-cover{height:64px;background:linear-gradient(120deg,var(--accent) 0%,color-mix(in srgb,var(--accent) 55%,var(--pop)) 100%)}
+.profile-body{padding:0 20px 20px}
+.profile-id{display:flex;gap:14px;align-items:flex-end;margin-top:-30px;flex-wrap:wrap}
+.face{width:72px;height:72px;border-radius:50%;border:3px solid var(--surface);background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:1.5rem}
+.profile-id h3{font-size:1.35rem}
+.profile-id p{color:var(--muted);font-size:.92rem}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin-top:20px}
+@media (max-width:600px){.fields{grid-template-columns:1fr}}
+.field{display:grid;gap:6px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label,.field .lbl{font-size:.82rem;font-weight:600;color:var(--muted)}
+.input,.textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 12px;transition:border-color .15s}
+.input:focus,.textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.input.missing{border-color:var(--warn);background:var(--warn-soft)}
+.textarea{resize:vertical;min-height:84px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.add-chip{border:1px dashed var(--line);background:none;border-radius:999px;padding:5px 11px;font-size:.86rem;color:var(--muted);cursor:pointer}
+.add-chip:hover{border-color:var(--accent);color:var(--accent)}
+.hint{font-size:.8rem;color:var(--muted)}
+.panel-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap;align-items:center}
+
+/* jobs */
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:500;font-size:.92rem}
+.toggle input{accent-color:var(--accent);width:16px;height:16px}
+.range{display:flex;align-items:center;gap:10px;font-size:.92rem;font-weight:500}
+.range input{accent-color:var(--accent);width:130px}
+.range output{font-family:var(--f-mono);font-size:.84rem;min-width:3ch}
+.filters .spacer{flex:1}
+.jobs{display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.job{display:grid;grid-template-columns:auto 46px 1fr auto;gap:14px;align-items:start;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);transition:border-color .15s,box-shadow .15s,opacity .2s}
+.job:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.job.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.job.low{opacity:.62}
+.job input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;margin-top:12px;cursor:pointer}
+.job .av{width:46px;height:46px;font-size:1.05rem}
+.job-main{min-width:0}
+.job-main h3{font-family:var(--f-body);font-size:1.02rem;font-weight:700;letter-spacing:0}
+.job-meta{color:var(--muted);font-size:.86rem;margin-top:2px}
+.job-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.why{font-size:.84rem;color:var(--muted);margin-top:8px}
+.why b{color:var(--ink);font-weight:600}
+.match{text-align:right;min-width:64px}
+.ring{--p:80;width:52px;height:52px;border-radius:50%;margin-left:auto;display:grid;place-items:center;background:conic-gradient(var(--c,var(--ok)) calc(var(--p)*1%),var(--surface-2) 0);position:relative}
+.ring::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--surface)}
+.ring span{position:relative;z-index:1;font-family:var(--f-mono);font-size:.8rem;font-variant-numeric:tabular-nums}
+.match small{display:block;color:var(--muted);font-size:.72rem;margin-top:4px}
+@media (max-width:640px){
+  .job{grid-template-columns:auto 1fr auto;gap:10px}
+  .job .av{display:none}
+  .ring{width:44px;height:44px}
+}
+.sticky-bar{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));margin-top:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px 12px 18px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.sticky-bar .btn-primary{background:var(--pop);color:#1B1F23}
+.sticky-bar .btn-primary:hover{filter:brightness(1.05)}
+.sticky-bar span{font-size:.94rem}
+.sticky-bar b{font-family:var(--f-mono);font-weight:500}
+
+/* review */
+.review{display:grid;grid-template-columns:300px 1fr;gap:20px}
+@media (max-width:860px){.review{grid-template-columns:1fr}}
+.rlist{list-style:none;margin:0;padding:0;display:grid;gap:6px;align-content:start}
+.ritem{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 10px;cursor:pointer}
+.ritem .av{width:34px;height:34px;font-size:.82rem}
+.ritem .t{min-width:0}
+.ritem .t b{display:block;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ritem .t small{color:var(--muted);font-size:.78rem}
+.ritem[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.sdot{width:10px;height:10px;border-radius:50%}
+.sdot.ok{background:var(--ok)}.sdot.warn{background:var(--warn)}
+.rdetail{border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}
+.rdetail-head{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.rdetail-head .av{width:48px;height:48px;font-size:1.1rem}
+.rdetail-head h3{font-family:var(--f-body);font-size:1.1rem;font-weight:700;letter-spacing:0}
+.rdetail-head p{color:var(--muted);font-size:.88rem}
+.route{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:.84rem;color:var(--muted);margin-top:14px}
+.route .arrow{opacity:.5}
+.qs{display:grid;gap:16px;margin-top:18px}
+.q{display:grid;gap:6px}
+.q-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.q-top label{font-weight:600;font-size:.92rem}
+.src{font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.src.cv{background:var(--accent-soft);color:var(--accent)}
+.src.ai{background:color-mix(in srgb,var(--pop) 30%,var(--surface));color:var(--ink)}
+.src.miss{background:var(--warn-soft);color:var(--warn)}
+
+/* sending */
+.send-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.send-head h3{font-size:1.3rem}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lrow{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.lrow .t{min-width:0}
+.lrow .t b{display:block;font-size:.94rem}
+.lrow .t small{color:var(--muted);font-size:.82rem}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--accent-soft);border-top-color:var(--accent);animation:sp .8s linear infinite;display:inline-block;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:48px 16px;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-family:var(--f-display);font-size:1.2rem;margin-bottom:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-family:var(--f-display);font-size:1.7rem;font-variant-numeric:tabular-nums}
+.stat small{color:var(--muted);font-size:.82rem}
+
+/* promises */
+.promises{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:start}
+@media (max-width:860px){.promises{grid-template-columns:1fr}}
+.plist{display:grid;gap:0;list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.plist li{display:grid;grid-template-columns:36px 1fr;gap:14px;padding:18px 0;border-bottom:1px solid var(--line)}
+.plist .ic{width:36px;height:36px;border-radius:9px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.plist .ic svg{width:19px;height:19px}
+.plist h3{font-family:var(--f-body);font-size:1.02rem;font-weight:700;letter-spacing:0}
+.plist p{color:var(--muted);font-size:.94rem;margin-top:2px}
+.limit-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow)}
+.limit-card h3{font-size:1.2rem}
+.limit-card p{color:var(--muted);font-size:.92rem;margin-top:6px}
+.limit-row{display:flex;align-items:center;gap:14px;margin-top:18px}
+.limit-row input{flex:1;accent-color:var(--accent)}
+.limit-row output{font-family:var(--f-display);font-weight:800;font-size:2rem;min-width:2.2ch;text-align:right;font-variant-numeric:tabular-nums}
+.risk{margin-top:12px;font-size:.88rem;font-weight:600}
+
+/* faq */
+.faq{display:grid;gap:10px;max-width:780px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 18px}
+summary{cursor:pointer;list-style:none;padding:16px 0;font-weight:600;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--f-mono);color:var(--muted);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--muted);padding-bottom:16px;max-width:64ch}
+
+footer{padding-block:36px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:.92rem;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.reveal{transition:transform .6s ease}
+.reveal.pre{transform:translateY(14px)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Mandale, inicio">
+      <span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17 L12 7 L19 17"/><path d="M8.5 17h7"/></svg></span>
+      Mandale
+    </a>
+    <nav class="nav-links" aria-label="Secciones">
+      <a href="#como">Cómo funciona</a>
+      <a href="#app">Probalo</a>
+      <a href="#cuidado">Tu cuenta</a>
+      <a href="#faq">Preguntas</a>
+    </nav>
+    <a class="btn btn-primary" href="#app">Subir mi CV</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Para quien está buscando trabajo</p>
+      <h1 style="margin-top:12px">Postulate a 30 trabajos en lo que tardás en <span class="mark">cebar un mate</span>.</h1>
+      <p class="lead">Subís tu CV una vez. Mandale encuentra las ofertas de LinkedIn que de verdad encajan con vos y completa cada postulación, sea la sencilla o la que te manda al sitio de la empresa. Vos revisás la tanda y la mandás.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#app">Probar con mi CV</a>
+        <a class="btn btn-ghost" href="#como">Ver cómo funciona</a>
+      </div>
+      <div class="proof">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Tu contraseña no sale de tu navegador</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Nada se envía sin tu OK</span>
+      </div>
+    </div>
+
+    <div class="demo reveal" aria-label="Ejemplo de una tanda enviándose">
+      <div class="demo-head">
+        <strong>Tanda de hoy</strong>
+        <span class="counter"><b id="dCount">0</b> / 6 enviadas</span>
+      </div>
+      <div class="track"><i id="dBar"></i></div>
+      <ul class="demo-list" id="demoList"></ul>
+      <div class="demo-foot"><span class="dot"></span><span id="dFoot">Con pausas entre una y otra, como lo harías vos</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="como" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Cómo funciona</p>
+      <h2>Cuatro pasos. El aburrido lo hacemos nosotros.</h2>
+      <p>Postularse a mano es copiar lo mismo en cien formularios distintos. Mandale lo aprende una vez de tu CV y lo reutiliza en cada uno.</p>
+    </div>
+    <ol class="steps">
+      <li class="reveal"><h3>Subís tu CV</h3><p>PDF o Word. Lo leemos y armamos tu perfil: experiencia, herramientas, idiomas, lo que buscás. Corregís lo que haga falta.</p></li>
+      <li class="reveal"><h3>Te mostramos qué encaja</h3><p>Cada oferta tiene un puntaje de match y el porqué. Las que piden cosas que no tenés quedan afuera.</p></li>
+      <li class="reveal"><h3>Revisás la tanda</h3><p>Ves cada formulario ya completo. Las respuestas abiertas vienen redactadas a partir de tu experiencia real.</p></li>
+      <li class="reveal"><h3>La extensión postula</h3><p>Desde tu navegador, con tu sesión. En postulación sencilla y en sitios como Workday, Greenhouse o Lever.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="app">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Probalo</p>
+      <h2>Así se ve por dentro</h2>
+      <p>Es un prototipo: las ofertas son de ejemplo y nada se manda a ningún lado. Podés subir tu CV para ver el flujo completo.</p>
+    </div>
+
+    <div class="app-shell">
+      <div class="tabs" role="tablist" aria-label="Pasos de la app">
+        <button class="tab" role="tab" id="t-cv" aria-selected="true" aria-controls="p-cv"><span class="n">1</span>Tu perfil</button>
+        <button class="tab" role="tab" id="t-jobs" aria-selected="false" aria-controls="p-jobs"><span class="n">2</span>Ofertas <span class="badge" id="jobsBadge">12</span></button>
+        <button class="tab" role="tab" id="t-review" aria-selected="false" aria-controls="p-review"><span class="n">3</span>Revisar tanda <span class="badge" id="revBadge" hidden>0</span></button>
+        <button class="tab" role="tab" id="t-sent" aria-selected="false" aria-controls="p-sent"><span class="n">4</span>Enviadas <span class="badge" id="sentBadge" hidden>0</span></button>
+      </div>
+
+      <!-- 1 perfil -->
+      <div class="panel" role="tabpanel" id="p-cv" aria-labelledby="t-cv">
+        <div class="cv-grid">
+          <div>
+            <label class="drop" id="drop" for="cvFile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5"/></svg>
+              <b id="dropTitle">Arrastrá tu CV acá</b>
+              <small id="dropSub">o tocá para elegirlo · PDF o Word, hasta 5 MB</small>
+            </label>
+            <input type="file" id="cvFile" accept=".pdf,.doc,.docx" hidden>
+            <ul class="parse-log" id="parseLog" aria-live="polite"></ul>
+          </div>
+
+          <div class="profile">
+            <div class="profile-cover"></div>
+            <div class="profile-body">
+              <div class="profile-id">
+                <div class="face" id="face">MS</div>
+                <div style="padding-bottom:4px;min-width:0">
+                  <h3 id="pName">Martina Sosa</h3>
+                  <p id="pHeadline">Desarrolladora backend Jr · Buenos Aires</p>
+                </div>
+                <span class="pill ext" id="pTag" style="margin-left:auto;margin-bottom:6px">Perfil de ejemplo</span>
+              </div>
+
+              <div class="fields">
+                <div class="field full">
+                  <span class="lbl">Herramientas que detectamos</span>
+                  <div class="chips" id="skills"></div>
+                </div>
+                <div class="field full">
+                  <span class="lbl">Puestos que buscás</span>
+                  <div class="chips" id="roles"></div>
+                </div>
+                <div class="field">
+                  <label for="exp">Años de experiencia</label>
+                  <input class="input" id="exp" type="number" min="0" max="40" value="2">
+                </div>
+                <div class="field">
+                  <label for="mode">Modalidad</label>
+                  <select class="input" id="mode"><option>Remoto o híbrido</option><option>Solo remoto</option><option>Cualquiera</option></select>
+                </div>
+                <div class="field">
+                  <label for="salary">Pretensión salarial bruta (ARS / mes)</label>
+                  <input class="input" id="salary" inputmode="numeric" placeholder="Ej: 1.800.000">
+                  <span class="hint">Muchas empresas la piden. Si la dejás vacía, te la preguntamos en cada una.</span>
+                </div>
+                <div class="field">
+                  <label for="avail">Disponibilidad</label>
+                  <select class="input" id="avail"><option>Inmediata</option><option>15 días</option><option>30 días</option></select>
+                </div>
+                <div class="field full">
+                  <label for="refs">Referencias y links</label>
+                  <textarea class="textarea" id="refs">GitHub: github.com/martinasosa
+Ref.: Diego Ferreyra, líder técnico en Andes Logística (lo contactan por LinkedIn)</textarea>
+                </div>
+              </div>
+              <div class="panel-foot">
+                <span class="hint">Podés editar todo. Usamos esto para responder los formularios.</span>
+                <button class="btn btn-primary" id="toJobs">Ver ofertas que encajan</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 ofertas -->
+      <div class="panel" role="tabpanel" id="p-jobs" aria-labelledby="t-jobs" hidden>
+        <div class="filters">
+          <label class="toggle"><input type="checkbox" id="fEasy" checked>Postulación sencilla</label>
+          <label class="toggle"><input type="checkbox" id="fExt" checked>Sitio de la empresa</label>
+          <span class="range"><label for="fMin">Match mínimo</label><input type="range" id="fMin" min="40" max="95" step="5" value="70"><output id="fMinOut">70%</output></span>
+          <span class="spacer"></span>
+          <button class="btn btn-quiet" id="selAll">Elegir todas las que pasan</button>
+        </div>
+        <ul class="jobs" id="jobs"></ul>
+        <div class="sticky-bar">
+          <span><b id="selCount">0</b> elegidas · <span id="selMix"></span></span>
+          <button class="btn btn-primary" id="toReview">Revisar tanda</button>
+        </div>
+      </div>
+
+      <!-- 3 revisar -->
+      <div class="panel" role="tabpanel" id="p-review" aria-labelledby="t-review" hidden>
+        <div id="reviewEmpty" class="empty"><b>Todavía no elegiste ofertas</b>Pasá por Ofertas y marcá las que te interesan.</div>
+        <div id="reviewBody" hidden>
+          <div class="review">
+            <ul class="rlist" id="rlist"></ul>
+            <div class="rdetail" id="rdetail"></div>
+          </div>
+          <div class="sticky-bar">
+            <span id="readyLine"></span>
+            <button class="btn btn-primary" id="sendBtn">Enviar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 enviadas -->
+      <div class="panel" role="tabpanel" id="p-sent" aria-labelledby="t-sent" hidden>
+        <div id="sentEmpty" class="empty"><b>Acá van a aparecer tus postulaciones</b>Cuando mandes tu primera tanda vas a ver el estado de cada una.</div>
+        <div id="sentBody" hidden>
+          <div class="stats">
+            <div class="stat"><b id="stOk">0</b><small>enviadas</small></div>
+            <div class="stat"><b id="stHelp">0</b><small>necesitan tu ayuda</small></div>
+            <div class="stat"><b id="stMin">0</b><small>minutos que te ahorraste</small></div>
+          </div>
+          <div class="send-head"><h3 id="sendTitle">Enviando tu tanda</h3><span class="hint" id="sendSub">Pausas de 40 a 90 segundos entre cada una. Acá las aceleramos.</span></div>
+          <ul class="log" id="log"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cuidado">
+  <div class="wrap promises">
+    <div>
+      <div class="sec-head reveal" style="margin-bottom:24px">
+        <p class="eyebrow">Tu cuenta</p>
+        <h2>Rápido, pero sin quemar tu LinkedIn</h2>
+        <p>LinkedIn restringe cuentas que se comportan como robots. Por eso Mandale trabaja como lo harías vos, solo que sin cansarse.</p>
+      </div>
+      <ul class="plist">
+        <li class="reveal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><div><h3>No te pedimos la contraseña</h3><p>La extensión usa la sesión que ya tenés abierta en tu navegador. No guardamos claves en ningún servidor.</p></div></li>
+        <li class="reveal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><div><h3>Ves todo antes de mandarlo</h3><p>Nada sale sin que apruebes la tanda. Si una respuesta no te convence, la cambiás ahí mismo.</p></div></li>
+        <li class="reveal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><div><h3>No inventamos experiencia</h3><p>Las respuestas salen de tu CV. Si falta un dato, te lo preguntamos en vez de rellenarlo.</p></div></li>
+        <li class="reveal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><h3>Ritmo humano</h3><p>Pausas variables entre postulaciones y un tope por día. Los captchas y las cuentas nuevas en sitios de empresas te los dejamos a vos.</p></div></li>
+      </ul>
+    </div>
+    <div class="limit-card reveal">
+      <p class="eyebrow">Tope diario</p>
+      <h3 style="margin-top:6px">¿Cuántas por día?</h3>
+      <p>Recomendamos quedarse en 30 o menos. Más que eso empieza a llamar la atención.</p>
+      <div class="limit-row">
+        <input type="range" id="cap" min="5" max="80" step="5" value="25" aria-label="Postulaciones por día">
+        <output id="capOut">25</output>
+      </div>
+      <p class="risk" id="capRisk"></p>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal"><p class="eyebrow">Preguntas</p><h2>Lo que nos preguntan siempre</h2></div>
+    <div class="faq">
+      <details><summary>¿Funciona con las postulaciones que te mandan a otra página?</summary><p>Sí. Hoy cubrimos los sistemas más usados por las empresas: Workday, Greenhouse, Lever, SmartRecruiters y SuccessFactors. En formularios propios completamos lo que reconocemos y te marcamos lo que falta. Si el sitio pide crear una cuenta o resolver un captcha, te dejamos la pestaña lista para que lo termines vos.</p></details>
+      <details><summary>¿Me pueden suspender la cuenta de LinkedIn?</summary><p>Cualquier automatización tiene un riesgo y conviene saberlo. Lo bajamos trabajando desde tu propio navegador, con pausas variables y un tope diario. Si mandás 200 por día, ese riesgo sube mucho; por eso no te dejamos.</p></details>
+      <details><summary>¿Qué pasa con las preguntas tipo "¿por qué querés trabajar acá?"</summary><p>Redactamos un borrador corto usando tu experiencia y la descripción del puesto. Lo marcamos en amarillo para que lo leas antes de mandar. Podés reescribirlo o pedir otra versión.</p></details>
+      <details><summary>¿Hace falta instalar algo?</summary><p>Una extensión para Chrome o Edge. La web sirve para armar tu perfil y revisar las tandas; la extensión es la que completa los formularios dentro de tu sesión.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>Mandale · prototipo de interfaz</span><span>Hecho en Buenos Aires</span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const toastEl=$('#toast');let tt;
+function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),2600)}
+const ICON_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+
+/* ---------- datos de ejemplo ---------- */
+const JOBS=[
+ {id:1,title:"Backend Developer Jr (Node.js)",co:"Pampa Fintech",ini:"PF",col:"#1F6FB2",place:"CABA",mode:"Híbrido",ago:"hace 2 h",via:"easy",match:92,has:["Node.js","Express","MongoDB"],miss:[],qs:["exp:Node.js","salary","avail"]},
+ {id:2,title:"Desarrollador/a Backend Trainee",co:"Andes Logística",ini:"AL",col:"#2E7D5B",place:"Remoto · Argentina",mode:"Remoto",ago:"hace 5 h",via:"Greenhouse",match:88,has:["Node.js","SQL","Git"],miss:[],qs:["exp:SQL","why","link"]},
+ {id:3,title:"Node.js Developer",co:"Nube Sur",ini:"NS",col:"#6B4FB8",place:"Remoto",mode:"Remoto",ago:"ayer",via:"easy",match:85,has:["Node.js","REST APIs","Docker"],miss:["AWS"],qs:["exp:Node.js","english"]},
+ {id:4,title:"Analista Programador/a Jr",co:"Grupo Ruta 3",ini:"R3",col:"#C0562B",place:"Córdoba",mode:"Híbrido",ago:"ayer",via:"Workday",match:81,has:["SQL","JavaScript"],miss:[],qs:["salary","avail","why"]},
+ {id:5,title:"Backend Engineer I",co:"Kiosco Digital",ini:"KD",col:"#B0336D",place:"Remoto · LATAM",mode:"Remoto",ago:"hace 2 días",via:"Lever",match:78,has:["Express","MongoDB","Git"],miss:["TypeScript"],qs:["exp:MongoDB","why","english"]},
+ {id:6,title:"Soporte de Aplicaciones (perfil técnico)",co:"Verde Agro Tech",ini:"VA",col:"#4D7A1F",place:"Rosario",mode:"Híbrido",ago:"hace 3 días",via:"easy",match:74,has:["SQL","Git"],miss:[],qs:["avail","english"]},
+ {id:7,title:"Desarrollador/a Full Stack Jr",co:"Tango Pagos",ini:"TP",col:"#0F7C8C",place:"CABA",mode:"Híbrido",ago:"hace 3 días",via:"Formulario propio",match:71,has:["JavaScript","Node.js"],miss:["React"],qs:["salary","why","link"]},
+ {id:8,title:"QA Automation Jr",co:"Lumen Salud",ini:"LS",col:"#8A5A12",place:"Remoto",mode:"Remoto",ago:"hace 4 días",via:"easy",match:63,has:["JavaScript","Git"],miss:["Playwright","Testing"],qs:["english"]},
+ {id:9,title:"Backend Developer Ssr (Java)",co:"Banco Austral",ini:"BA",col:"#344A8C",place:"CABA",mode:"Presencial",ago:"hace 4 días",via:"Workday",match:52,has:["SQL"],miss:["Java","Spring","3+ años"],qs:["salary"]},
+ {id:10,title:"Data Analyst Jr",co:"Mercadito",ini:"ME",col:"#9C3F3F",place:"Remoto",mode:"Remoto",ago:"hace 5 días",via:"Greenhouse",match:58,has:["SQL"],miss:["Python","Power BI"],qs:["why"]},
+ {id:11,title:"DevOps Trainee",co:"Nube Sur",ini:"NS",col:"#6B4FB8",place:"Remoto",mode:"Remoto",ago:"hace 6 días",via:"easy",match:68,has:["Docker","Git"],miss:["Linux","CI/CD"],qs:["english"]},
+ {id:12,title:"Desarrollador/a API Integraciones",co:"Correo Plus",ini:"CP",col:"#A3711A",place:"La Plata",mode:"Híbrido",ago:"hace 1 semana",via:"Lever",match:83,has:["REST APIs","Node.js","Express"],miss:[],qs:["exp:Express","salary","link"]}
+];
+const state={skills:["Node.js","Express","MongoDB","SQL","REST APIs","Git","Docker","JavaScript"],roles:["Backend Developer","Node.js Developer","Analista programador/a"],sel:new Set(),cur:null,answers:{},sent:[]};
+
+/* ---------- hero demo ---------- */
+const demoJobs=JOBS.slice(0,6);
+const dl=$('#demoList');
+dl.innerHTML=demoJobs.map((j,i)=>`<li class="drow" id="dr${i}"><span class="av" style="background:${j.col}">${j.ini}</span><span class="who"><b>${esc(j.title)}</b><small>${esc(j.co)} · ${j.via==='easy'?'Postulación sencilla':esc(j.via)}</small></span><span class="state wait" id="ds${i}">En cola</span></li>`).join('');
+let di=0;
+function demoStep(){
+  if(di>0){const p=di-1;$('#dr'+p).classList.remove('active');const s=$('#ds'+p);s.className='state done';s.textContent='Enviada ✓';}
+  $('#dCount').textContent=di;$('#dBar').style.width=(di/6*100)+'%';
+  if(di<6){$('#dr'+di).classList.add('active');const s=$('#ds'+di);s.className='state go';s.textContent=demoJobs[di].via==='easy'?'Completando…':'En '+demoJobs[di].via+'…';$('#dFoot').textContent='Con pausas entre una y otra, como lo harías vos';di++;setTimeout(demoStep,1700+Math.random()*900)}
+  else{$('#dFoot').textContent='Listo. Te ahorraste unos 48 minutos.';setTimeout(()=>{di=0;demoJobs.forEach((_,i)=>{const s=$('#ds'+i);s.className='state wait';s.textContent='En cola'});demoStep()},4200)}
+}
+if(reduce){demoJobs.forEach((_,i)=>{const s=$('#ds'+i);s.className='state done';s.textContent='Enviada ✓'});$('#dCount').textContent=6;$('#dBar').style.width='100%'}
+else setTimeout(demoStep,800);
+
+/* ---------- tabs ---------- */
+const tabs=['cv','jobs','review','sent'];
+function go(name){
+  tabs.forEach(t=>{const on=t===name;$('#t-'+t).setAttribute('aria-selected',on);$('#p-'+t).hidden=!on});
+  if(name==='review')renderReview();
+  if(name==='jobs')renderJobs();
+}
+tabs.forEach(t=>$('#t-'+t).addEventListener('click',()=>go(t)));
+$('#toJobs').onclick=()=>{go('jobs');$('#app').scrollIntoView({behavior:reduce?'auto':'smooth'})};
+
+/* ---------- chips ---------- */
+function renderChips(key,el){
+  el.innerHTML=state[key].map((s,i)=>`<span class="chip">${esc(s)}<button aria-label="Quitar ${esc(s)}" data-i="${i}">×</button></span>`).join('')+`<button class="add-chip" data-add>+ Agregar</button>`;
+  el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{state[key].splice(+b.dataset.i,1);renderChips(key,el)});
+  el.querySelector('[data-add]').onclick=function(){
+    const inp=document.createElement('input');inp.className='input';inp.style.width='170px';inp.style.padding='4px 10px';inp.placeholder='Escribí y Enter';inp.id='new-'+key;
+    this.replaceWith(inp);inp.focus();
+    const done=()=>{const v=inp.value.trim();if(v)state[key].push(v);renderChips(key,el)};
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();done()}if(e.key==='Escape')renderChips(key,el)});
+    inp.addEventListener('blur',done);
+  };
+}
+renderChips('skills',$('#skills'));renderChips('roles',$('#roles'));
+
+/* ---------- carga de CV ---------- */
+const drop=$('#drop'),file=$('#cvFile');
+['dragenter','dragover'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',ev=>{const f=ev.dataTransfer.files[0];if(f)handle(f)});
+file.addEventListener('change',()=>{if(file.files[0])handle(file.files[0])});
+function nameFromFile(fn){
+  let n=fn.replace(/\.[^.]+$/,'').replace(/[_\-.]+/g,' ').replace(/\b(cv|curriculum|curr[ií]culum|vitae|resume|final|v\d+|\d{4})\b/gi,'').replace(/\s+/g,' ').trim();
+  if(!n||n.length<3)return null;
+  return n.split(' ').slice(0,3).map(w=>w[0].toUpperCase()+w.slice(1).toLowerCase()).join(' ');
+}
+function handle(f){
+  if(f.size>5*1024*1024){toast('Ese archivo pesa más de 5 MB. Probá exportarlo de nuevo en PDF.');return}
+  $('#dropTitle').textContent=f.name;$('#dropSub').textContent='Leyendo…';
+  const log=$('#parseLog');log.innerHTML='';
+  const lines=['Encontramos 3 experiencias laborales','Detectamos 8 herramientas','Idiomas: español nativo, inglés intermedio','Armamos tu perfil. Revisalo y corregí lo que haga falta.'];
+  lines.forEach((l,i)=>setTimeout(()=>{log.insertAdjacentHTML('beforeend',`<li>${ICON_OK}${esc(l)}</li>`);if(i===lines.length-1){
+    $('#dropSub').textContent='Listo · tocá para cambiar el archivo';
+    const n=nameFromFile(f.name);
+    if(n){$('#pName').textContent=n;$('#face').textContent=n.split(' ').map(w=>w[0]).slice(0,2).join('');}
+    $('#pTag').textContent='Desde tu CV';$('#pTag').className='pill ok';
+    toast('Perfil listo. En el prototipo los datos son de muestra.');
+  }},reduce?0:(i+1)*650));
+}
+
+/* ---------- ofertas ---------- */
+function viaPill(j){return j.via==='easy'?'<span class="pill easy">Postulación sencilla</span>':`<span class="pill ext">Sitio de la empresa · ${esc(j.via)}</span>`}
+function ringColor(m){return m>=80?'var(--ok)':m>=65?'var(--accent)':'var(--warn)'}
+function visibleJobs(){
+  const e=$('#fEasy').checked,x=$('#fExt').checked;
+  return JOBS.filter(j=>(j.via==='easy'?e:x)).sort((a,b)=>b.match-a.match);
+}
+function renderJobs(){
+  const min=+$('#fMin').value;
+  const list=visibleJobs();
+  $('#jobs').innerHTML=list.map(j=>{
+    const low=j.match<min,sel=state.sel.has(j.id);
+    return `<li class="job${sel?' sel':''}${low?' low':''}">
+      <input type="checkbox" id="j${j.id}" ${sel?'checked':''} aria-label="Elegir ${esc(j.title)}">
+      <span class="av" style="background:${j.col}">${j.ini}</span>
+      <div class="job-main">
+        <h3><label for="j${j.id}" style="cursor:pointer">${esc(j.title)}</label></h3>
+        <p class="job-meta">${esc(j.co)} · ${esc(j.place)} · ${j.ago}</p>
+        <div class="job-tags">${viaPill(j)}<span class="pill ext">${j.mode}</span></div>
+        <p class="why">Encaja por <b>${j.has.map(esc).join(', ')}</b>${j.miss.length?` · Te falta: ${j.miss.map(esc).join(', ')}`:''}</p>
+      </div>
+      <div class="match"><div class="ring" style="--p:${j.match};--c:${ringColor(j.match)}"><span>${j.match}%</span></div><small>match</small></div>
+    </li>`}).join('')||'<li class="empty"><b>No hay ofertas con esos filtros</b>Activá al menos un tipo de postulación.</li>';
+  list.forEach(j=>{const c=$('#j'+j.id);if(c)c.onchange=()=>{c.checked?state.sel.add(j.id):state.sel.delete(j.id);renderJobs()}});
+  updateSel();
+}
+function updateSel(){
+  const ids=[...state.sel];const easy=ids.filter(id=>JOBS.find(j=>j.id===id).via==='easy').length;
+  $('#selCount').textContent=ids.length;
+  $('#selMix').textContent=ids.length?`${easy} sencillas, ${ids.length-easy} en sitios de empresas`:'marcá las que te interesan';
+  $('#toReview').disabled=!ids.length;
+  const rb=$('#revBadge');rb.hidden=!ids.length;rb.textContent=ids.length;
+}
+function selectPassing(){const min=+$('#fMin').value;visibleJobs().forEach(j=>{if(j.match>=min)state.sel.add(j.id)});renderJobs()}
+$('#fMin').oninput=e=>{$('#fMinOut').textContent=e.target.value+'%';renderJobs()};
+$('#fEasy').onchange=renderJobs;$('#fExt').onchange=renderJobs;
+$('#selAll').onclick=selectPassing;
+$('#toReview').onclick=()=>go('review');
+selectPassing();
+
+/* ---------- revisión ---------- */
+const COVER={
+  1:"Vengo trabajando con Node y Express en APIs REST, y me interesa el mundo de pagos. Me gustaría sumarme a un equipo donde pueda crecer en backend con buenas prácticas.",
+  2:"La logística tiene problemas de backend muy concretos (estados, rutas, integraciones) y es justo lo que disfruto resolver. Armé una API de envíos con Node y MongoDB como proyecto del curso.",
+  4:"Busco un equipo donde pueda consolidar SQL y JavaScript en sistemas que usa gente real. Me atrae que sea un rol con contacto con el negocio.",
+  5:"Me interesa trabajar en un producto de comercio que escala. Tengo experiencia armando APIs con Express y MongoDB y estoy aprendiendo TypeScript.",
+  7:"Quiero ampliar de backend a full stack, y en pagos el detalle técnico importa. Traigo Node y JavaScript; React lo estoy practicando.",
+  10:"Me gustan los datos y ya trabajo con SQL. Quiero dar el salto al análisis.",
+  12:"Hice integraciones con APIs externas y me resulta natural pensar en contratos, errores y reintentos. Este puesto va directo a eso."
+};
+function questionsFor(j){
+  const sal=$('#salary').value.trim(),exp=$('#exp').value,av=$('#avail').value;
+  return j.qs.map(q=>{
+    const key=j.id+':'+q;
+    if(q.startsWith('exp:')){const t=q.slice(4);return {key,label:`¿Cuántos años de experiencia tenés con ${t}?`,val:state.answers[key]??exp,src:'cv',type:'input'}}
+    if(q==='salary'){const v=state.answers[key]??sal;return {key,label:'Pretensión salarial bruta mensual (ARS)',val:v,src:v?'cv':'miss',type:'input'}}
+    if(q==='avail')return {key,label:'¿Cuándo podrías empezar?',val:state.answers[key]??av,src:'cv',type:'input'}
+    if(q==='english')return {key,label:'Nivel de inglés',val:state.answers[key]??'Intermedio (B1)',src:'cv',type:'input'}
+    if(q==='link')return {key,label:'GitHub o portfolio',val:state.answers[key]??'github.com/martinasosa',src:'cv',type:'input'}
+    if(q==='why')return {key,label:`¿Por qué te interesa trabajar en ${j.co}?`,val:state.answers[key]??(COVER[j.id]||''),src:'ai',type:'text'}
+  });
+}
+function ready(j){return questionsFor(j).every(q=>String(q.val).trim())}
+function renderReview(){
+  const ids=[...state.sel];
+  $('#reviewEmpty').hidden=!!ids.length;$('#reviewBody').hidden=!ids.length;
+  if(!ids.length)return;
+  if(!ids.includes(state.cur))state.cur=ids[0];
+  const jobs=ids.map(id=>JOBS.find(j=>j.id===id));
+  $('#rlist').innerHTML=jobs.map(j=>{const r=ready(j);return `<li><button class="ritem" data-id="${j.id}" aria-current="${j.id===state.cur}"><span class="av" style="background:${j.col}">${j.ini}</span><span class="t"><b>${esc(j.title)}</b><small>${esc(j.co)} · ${r?'Lista':'Falta un dato'}</small></span><span class="sdot ${r?'ok':'warn'}" aria-hidden="true"></span></button></li>`}).join('');
+  $('#rlist').querySelectorAll('.ritem').forEach(b=>b.onclick=()=>{state.cur=+b.dataset.id;renderReview()});
+  const j=JOBS.find(x=>x.id===state.cur);
+  const qs=questionsFor(j);
+  const route=j.via==='easy'
+    ?['Abre la oferta','Postulación sencilla','Completa '+qs.length+' campos','Adjunta tu CV','Envía']
+    :['Abre la oferta','Te lleva a '+j.via,'Completa '+qs.length+' campos','Adjunta tu CV','Envía'];
+  $('#rdetail').innerHTML=`
+    <div class="rdetail-head"><span class="av" style="background:${j.col}">${j.ini}</span><div style="min-width:0;flex:1"><h3>${esc(j.title)}</h3><p>${esc(j.co)} · ${esc(j.place)}</p></div>${viaPill(j)}</div>
+    <div class="route">${route.map(esc).join('<span class="arrow">→</span>')}</div>
+    <div class="qs">${qs.map(q=>`
+      <div class="q"><div class="q-top"><label for="q-${q.key.replace(':','-')}">${esc(q.label)}</label><span class="src ${q.src==='cv'?'cv':q.src==='ai'?'ai':'miss'}">${q.src==='cv'?'De tu perfil':q.src==='ai'?'Borrador · revisalo':'Falta este dato'}</span></div>
+      ${q.type==='text'
+        ?`<textarea class="textarea" id="q-${q.key.replace(':','-')}" data-k="${q.key}">${esc(q.val)}</textarea>`
+        :`<input class="input${String(q.val).trim()?'':' missing'}" id="q-${q.key.replace(':','-')}" data-k="${q.key}" value="${esc(q.val)}" ${q.src==='miss'?'placeholder="Ej: 1.800.000"':''}>`}
+      </div>`).join('')}
+    </div>`;
+  $('#rdetail').querySelectorAll('[data-k]').forEach(el=>el.addEventListener('change',()=>{
+    if(el.dataset.k.endsWith(':salary')&&el.value.trim()&&!$('#salary').value.trim()){$('#salary').value=el.value.trim();toast('Guardamos tu pretensión en el perfil y la usamos en todas las ofertas.')}
+    else state.answers[el.dataset.k]=el.value;
+    renderReview()}));
+  const okN=jobs.filter(ready).length,pend=jobs.length-okN;
+  $('#readyLine').innerHTML=`<b>${okN}</b> listas${pend?` · ${pend} esperan un dato tuyo (se mandan cuando lo completes)`:''}`;
+  $('#sendBtn').textContent=`Enviar ${okN}`;$('#sendBtn').disabled=!okN;
+}
+
+/* ---------- envío ---------- */
+$('#sendBtn').onclick=()=>{
+  const jobs=[...state.sel].map(id=>JOBS.find(j=>j.id===id)).filter(ready);
+  jobs.forEach(j=>state.sel.delete(j.id));
+  updateSel();go('sent');
+  $('#sentEmpty').hidden=true;$('#sentBody').hidden=false;
+  $('#sendTitle').textContent='Enviando tu tanda';
+  const log=$('#log');
+  const rows=jobs.map(j=>{const li=document.createElement('li');li.className='lrow';li.innerHTML=`<span class="av" style="background:${j.col}">${j.ini}</span><span class="t"><b>${esc(j.title)}</b><small>${esc(j.co)} · ${j.via==='easy'?'Postulación sencilla':esc(j.via)}</small></span><span class="pill ext">En cola</span>`;log.prepend(li);return {j,li}}).reverse();
+  let i=0;
+  const step=()=>{
+    if(i>=rows.length){$('#sendTitle').textContent='Tanda terminada';toast('Listo. Te avisamos si alguna empresa responde.');return}
+    const {j,li}=rows[i];const pill=li.querySelector('.pill');
+    pill.className='pill easy';pill.innerHTML=`<span class="spin"></span> ${j.via==='easy'?'Completando':'En '+esc(j.via)}`;
+    setTimeout(()=>{
+      const help=j.via==='Workday';
+      if(help){pill.className='pill warn';pill.textContent='Pide crear cuenta';li.querySelector('small').textContent+=' · Te dejamos la pestaña abierta con todo completo'}
+      else{pill.className='pill ok';pill.textContent='Enviada ✓'}
+      state.sent.push({id:j.id,help});
+      updStats();i++;setTimeout(step,reduce?0:500);
+    },reduce?0:1100+Math.random()*900);
+  };
+  step();
+};
+function updStats(){
+  const ok=state.sent.filter(s=>!s.help).length,help=state.sent.length-ok;
+  $('#stOk').textContent=ok;$('#stHelp').textContent=help;$('#stMin').textContent=ok*8;
+  const b=$('#sentBadge');b.hidden=false;b.textContent=state.sent.length;
+}
+
+/* ---------- tope diario ---------- */
+const cap=$('#cap');
+function capUpd(){const v=+cap.value;$('#capOut').textContent=v;const r=$('#capRisk');
+  if(v<=30){r.textContent='Ritmo tranquilo. Así es como postula una persona muy decidida.';r.style.color='var(--ok)'}
+  else if(v<=50){r.textContent='Se puede, pero repartilo en la mañana y la tarde.';r.style.color='var(--warn)'}
+  else{r.textContent='Demasiado para un día. LinkedIn podría pedirte verificación o limitar tu cuenta.';r.style.color='var(--bad)'}}
+cap.oninput=capUpd;capUpd();
+
+/* ---------- reveal ---------- */
+if(!reduce&&'IntersectionObserver' in window){
+  const els=[...document.querySelectorAll('.reveal')].filter(el=>el.getBoundingClientRect().top>innerHeight);
+  els.forEach(el=>el.classList.add('pre'));
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('pre');io.unobserve(e.target)}}),{rootMargin:'0px 0px -40px 0px'});
+  els.forEach(el=>io.observe(el));
+}
+})();
+</script>
