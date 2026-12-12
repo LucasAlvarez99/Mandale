@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Mandale",
+  "version": "0.1.0",
+  "description": "Completa tus postulaciones sencillas de LinkedIn con los datos de tu CV. Vos arrancás, vos aprobás.",
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": ["https://www.linkedin.com/*"],
+  "action": { "default_popup": "popup.html", "default_title": "Mandale" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.linkedin.com/jobs/*"],
+      "js": ["lib/fill.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

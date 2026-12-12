@@ -26,5 +26,27 @@ npm test -- ruta/a/cv.pdf   # imprime el perfil que se lee de un CV
 
 ## Próximos pasos
 
-1. Extensión de Chrome que complete la postulación sencilla desde la sesión del propio usuario, sin guardar contraseñas.
+
 2. Soporte para los sistemas de empresas más usados, con revisión del usuario antes de enviar.
+
+## Extensión de Chrome (`extension/`)
+
+Completa las postulaciones sencillas de LinkedIn desde tu propio navegador, con tu sesión abierta. No usa ni guarda tu contraseña.
+
+**Instalar (modo desarrollador):** `chrome://extensions` → activar "Modo desarrollador" → "Cargar descomprimida" → elegir la carpeta `extension/`.
+
+**Usar:**
+1. En la web de Mandale, armá tu perfil y tocá "Copiar perfil para la extensión".
+2. Abrí la extensión, pegá el perfil y guardalo.
+3. Entrá a una búsqueda en `linkedin.com/jobs`, abrí la extensión y tocá "Empezar".
+
+**Cómo se cuida tu cuenta y tus datos:**
+- Pausas al azar entre postulaciones (40 a 90 s por defecto), tope diario y máximo por tanda.
+- Por defecto se frena en el último paso para que toques Enviar vos. "Enviar sin preguntarme" es opcional.
+- Solo responde lo que sabe de tu perfil. Si una pregunta obligatoria no tiene respuesta, frena y deja el formulario abierto. Nunca inventa experiencia: por ejemplo, "años con Kubernetes" no se responde con tus años totales.
+- Ante un captcha o una verificación de LinkedIn se detiene.
+- Las ofertas que se postulan en el sitio de la empresa no se completan todavía: quedan en una lista con el link.
+
+**Importante:** automatizar acciones en LinkedIn va contra sus términos y puede llevar a restringir la cuenta. Usalo con tope bajo y bajo tu responsabilidad.
+
+**Estado:** probado contra una página simulada (`npm`-free: `node extension/test/run.js`, requiere Playwright). Los selectores de LinkedIn están juntos en `SEL` dentro de `extension/content.js` y hay que verificarlos contra la página real, porque LinkedIn los cambia seguido.

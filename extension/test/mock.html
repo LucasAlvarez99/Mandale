@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>Mock jobs</title>
+<style>.card{padding:8px;border:1px solid #ccc}.modal{position:fixed;inset:40px;background:#fff;border:2px solid #000;padding:16px}</style>
+<ul id="list">
+  <li class="jobs-search-results__list-item" data-id="1"><a class="job-card-container__link" href="#1">Backend Developer Node.js</a></li>
+  <li class="jobs-search-results__list-item" data-id="2"><a class="job-card-container__link" href="#2">Desarrollador Backend Express (sitio externo)</a></li>
+  <li class="jobs-search-results__list-item" data-id="3"><a class="job-card-container__link" href="#3">Node.js Developer Ssr</a></li>
+  <li class="jobs-search-results__list-item" data-id="4"><a class="job-card-container__link" href="#4">Chef ejecutivo</a></li>
+</ul>
+<div class="jobs-search__job-details" id="det"></div>
+<div id="modalHost"></div>
+<script>
+const JOBS={
+ 1:{t:"Backend Developer Node.js",ext:false,desc:"Buscamos Node.js, Express y MongoDB. Docker suma.",steps:["contact","review"]},
+ 2:{t:"Desarrollador Backend Express (sitio externo)",ext:true,desc:"Node.js, Express, SQL."},
+ 3:{t:"Node.js Developer Ssr",ext:false,desc:"Node.js, Express, MongoDB, SQL.",steps:["contact","questions","review"]},
+ 4:{t:"Chef ejecutivo",ext:false,desc:"Cocina, liderazgo de equipo.",steps:["contact","review"]}};
+window.SENT=[];window.FORM={};
+document.querySelectorAll('#list li').forEach(li=>li.addEventListener('click',()=>show(+li.dataset.id)));
+function show(id){const j=JOBS[id];det.innerHTML=`<h1 class="job-details-jobs-unified-top-card__job-title">${j.t}</h1><div class="job-details-jobs-unified-top-card__company-name">Acme ${id}</div><button class="jobs-apply-button" aria-label="${j.ext?'Apply':'Easy Apply'}">${j.ext?'Apply':'Easy Apply'}</button><div id="job-details">${j.desc}</div>`;
+ det.querySelector('button').onclick=()=>{ if(!j.ext) open(id,j) };}
+function open(id,j){let i=0;const host=modalHost;
+ const draw=()=>{const s=j.steps[i];let body='';
+  if(s==='contact')body=`<h3>Contact info</h3><div><label for="fn">First name</label><input id="fn" required><label for="em">Email</label><input id="em" type="email" required><label for="ph">Mobile phone number</label><input id="ph" required><label for="cc">Phone country code</label><select id="cc"><option>Select an option</option><option>Argentina (+54)</option></select></div>`;
+  if(s==='questions')body=`<h3>Questions</h3><label for="q1">How many years of experience do you have with Kubernetes?</label><input id="q1" required>`;
+  if(s==='review')body=`<h3>Review your application</h3><p>Todo listo</p>`;
+  const last=s==='review';
+  host.innerHTML=`<div class="jobs-easy-apply-modal modal">${body}<footer>${i>0?'<button aria-label="Back">Back</button>':''}${last?'<button aria-label="Submit application">Submit application</button>':(j.steps[i+1]==='review'?'<button aria-label="Review your application">Review</button>':'<button aria-label="Continue to next step">Next</button>')}<button aria-label="Dismiss" class="artdeco-modal__dismiss">x</button></footer></div>`;
+  const m=host.firstChild;
+  m.querySelector('[aria-label="Dismiss"]').onclick=()=>host.innerHTML='';
+  const nx=m.querySelector('[aria-label="Continue to next step"],[aria-label="Review your application"]');
+  if(nx)nx.onclick=()=>{const bad=[...m.querySelectorAll('input[required]')].some(x=>!x.value);if(bad)return;i++;draw()};
+  const sb=m.querySelector('[aria-label="Submit application"]');
+  if(sb)sb.onclick=()=>{window.SENT.push(id);m.innerHTML='<h3>Application sent</h3><button aria-label="Dismiss">Dismiss</button>';m.querySelector('button').onclick=()=>host.innerHTML=''};
+ };draw();}
+</script>

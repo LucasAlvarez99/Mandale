@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Mandale</title>
+<style>
+:root{--bg:#F3F1EC;--card:#fff;--ink:#1B1F23;--mut:#5D6671;--line:#E2DED6;--ac:#0A66C2;--ok:#1E8556;--warn:#A8650E;--bad:#B4412A}
+@media (prefers-color-scheme:dark){:root{--bg:#121518;--card:#1B2025;--ink:#ECEEF1;--mut:#9BA4AE;--line:#2B3239;--ac:#5BA3EE;--ok:#4CC08A;--warn:#E3A64B;--bad:#EE8A72}}
+*{box-sizing:border-box}body{margin:0;width:360px;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--line);font-weight:800;font-size:16px}
+header i{width:22px;height:22px;border-radius:6px;background:var(--ac);display:inline-block}
+main{padding:12px 14px;display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px}
+h2{margin:0;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+textarea,input[type=number],button{font:inherit;color:inherit}
+textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);resize:vertical}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.row label{flex:1}.row input[type=number]{width:70px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:var(--bg)}
+button{border:0;border-radius:999px;padding:9px 16px;font-weight:600;cursor:pointer;background:var(--ac);color:#fff}
+button.sec{background:transparent;color:var(--ac);box-shadow:inset 0 0 0 1.5px var(--ac)}button.stop{background:var(--bad)}
+.msg{font-size:13px;color:var(--mut)}.msg.ok{color:var(--ok)}.msg.warn{color:var(--warn)}.msg.bad{color:var(--bad)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:140px;overflow:auto;font-size:12.5px}
+li.sent{color:var(--ok)}li.help,li.ready,li.halt{color:var(--warn)}li.skip,li.external{color:var(--mut)}
+a{color:var(--ac)}small{color:var(--mut)}
+</style></head><body>
+<header><i></i>Mandale</header>
+<main>
+  <section class="card" id="run">
+    <h2>Tanda</h2>
+    <div class="msg" id="status">Abrí una búsqueda de empleos en LinkedIn y tocá Empezar.</div>
+    <div id="unknown"></div>
+    <div class="row"><button id="start">Empezar</button><button id="stop" class="stop" hidden>Detener</button></div>
+    <small id="today"></small>
+  </section>
+
+  <details class="card" id="profileBox" open>
+    <summary><h2 style="display:inline">Tu perfil</h2></summary>
+    <div class="msg" id="profStatus"></div>
+    <textarea id="profile" placeholder="Pegá acá el perfil que copiaste desde la web de Mandale"></textarea>
+    <button class="sec" id="saveProfile">Guardar perfil</button>
+  </details>
+
+  <details class="card">
+    <summary><h2 style="display:inline">Respuestas guardadas</h2></summary>
+    <small>Una por línea: parte de la pregunta = respuesta. Ej: <i>autorizado para trabajar = Sí</i></small>
+    <textarea id="answers" placeholder="años de experiencia con node = 2&#10;autorizad = Sí&#10;sponsor = No"></textarea>
+    <button class="sec" id="saveAnswers">Guardar respuestas</button>
+  </details>
+
+  <details class="card">
+    <summary><h2 style="display:inline">Ajustes</h2></summary>
+    <div class="row"><label for="dailyCap">Tope por día</label><input type="number" id="dailyCap" min="1" max="60" value="25"></div>
+    <div class="row"><label for="maxPerRun">Máximo por tanda</label><input type="number" id="maxPerRun" min="1" max="30" value="10"></div>
+    <div class="row"><label for="minMatch">Match mínimo (%)</label><input type="number" id="minMatch" min="0" max="100" value="60"></div>
+    <div class="row"><label for="pauseMin">Pausa mínima (seg)</label><input type="number" id="pauseMin" min="5" max="300" value="40"></div>
+    <div class="row"><label for="pauseMax">Pausa máxima (seg)</label><input type="number" id="pauseMax" min="10" max="600" value="90"></div>
+    <div class="row"><label for="autoSubmit">Enviar sin preguntarme al final</label><input type="checkbox" id="autoSubmit"></div>
+    <small>Con esto apagado, la extensión completa todo y se frena en el último paso para que toques Enviar vos.</small>
+  </details>
+
+  <section class="card"><h2>Registro</h2><ul id="log"></ul></section>
+  <details class="card"><summary><h2 style="display:inline">Sitios de empresas <span id="extN"></span></h2></summary><ul id="ext"></ul><small>Estas se postulan en el sitio de la empresa. Acá quedan guardadas con el link.</small></details>
+</main>
+<script src="popup.js"></script></body></html>

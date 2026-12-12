@@ -427,6 +427,7 @@ Ref.: Diego Ferreyra, líder técnico en Andes Logística (lo contactan por Link
               </div>
               <div class="panel-foot">
                 <span class="hint">Podés editar todo. Usamos esto para responder los formularios.</span>
+                <button class="btn btn-ghost" id="copyProfile">Copiar perfil para la extensión</button>
                 <button class="btn btn-primary" id="toJobs">Ver ofertas que encajan</button>
               </div>
             </div>
@@ -601,7 +602,9 @@ function nameFromFile(fn){
   if(!n||n.length<3)return null;
   return n.split(' ').slice(0,3).map(w=>w[0].toUpperCase()+w.slice(1).toLowerCase()).join(' ');
 }
+let lastLangs=[];
 function applyProfile(p){
+  lastLangs=p.languages||[];
   const n=p.name||nameFromFile(file.files[0]?.name||'')||'Tu nombre';
   $('#pName').textContent=n;$('#face').textContent=n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
   if(p.headline)$('#pHeadline').textContent=p.headline;
@@ -643,6 +646,23 @@ async function handle(f){
     }},reduce?0:(i+1)*650));
   }
 }
+
+/* ---------- perfil para la extensión ---------- */
+function extensionProfile(){
+  const refs=$('#refs').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  const email=(refs.find(x=>/@/.test(x))||'').match(/[\w.+-]+@[\w-]+\.[\w.-]+/)?.[0]||'';
+  const phone=(refs.find(x=>/^\+?[\d\s().-]{9,}$/.test(x))||'');
+  const links=refs.filter(x=>/(github|linkedin|gitlab)\.com|https?:\/\//i.test(x)).map(x=>x.replace(/^.*?((?:https?:\/\/)?(?:www\.)?[\w-]+\.[\w./-]+).*$/,'$1'));
+  const en=lastLangs.find(l=>/ingl|english/i.test(l.name));
+  return {name:$('#pName').textContent.trim(),headline:$('#pHeadline').textContent.trim(),email,phone,links,
+    skills:state.skills,roles:state.roles,yearsExperience:+$('#exp').value||0,
+    salary:$('#salary').value.trim(),availability:$('#avail').value,englishLevel:en?en.level:''};
+}
+$('#copyProfile').onclick=async()=>{
+  const txt=JSON.stringify(extensionProfile(),null,2);
+  try{await navigator.clipboard.writeText(txt);toast('Perfil copiado. Pegalo en la extensión.')}
+  catch{const t=$('#refs');toast('No pudimos copiarlo solo. Seleccioná el texto y copialo a mano.');window.prompt&&0}
+};
 
 /* ---------- ofertas ---------- */
 function viaPill(j){return j.via==='easy'?'<span class="pill easy">Postulación sencilla</span>':`<span class="pill ext">Sitio de la empresa · ${esc(j.via)}</span>`}
