@@ -8,14 +8,23 @@ Cubre las dos formas de postularse:
 
 ## Estado
 
-Es un prototipo de interfaz en HTML, CSS y JS puro, sin dependencias. Las ofertas son de ejemplo y no se envía nada a ningún lado. Subir un CV todavía no lo lee de verdad.
+- **Interfaz** (`index.html`): HTML, CSS y JS puro. Las ofertas son de ejemplo y no se envía nada a ningún lado.
+- **Lectura del CV** (`server/`): servidor Node que recibe un PDF o Word, extrae el texto y arma el perfil (nombre, contacto, herramientas, años de experiencia, idiomas). El archivo se procesa en memoria y no se guarda.
+  - Sin configuración usa reglas simples.
+  - Con `ANTHROPIC_API_KEY` usa un modelo para entender mejor el CV. Si falla, vuelve a las reglas.
+- Si abrís `index.html` sin el servidor (por ejemplo en GitHub Pages), subir un CV muestra datos de muestra.
 
-## Cómo verlo
+## Cómo correrlo
 
-Abrí `index.html` en el navegador, o activá GitHub Pages sobre la rama `main`.
+```bash
+cd server
+npm install
+npm start          # http://localhost:3000
+# opcional: ANTHROPIC_API_KEY=... npm start
+npm test -- ruta/a/cv.pdf   # imprime el perfil que se lee de un CV
+```
 
 ## Próximos pasos
 
-1. Backend que lea el CV (PDF o Word) y lo convierta en un perfil estructurado.
-2. Extensión de Chrome que complete la postulación sencilla desde la sesión del propio usuario, sin guardar contraseñas.
-3. Soporte para los sistemas de empresas más usados, con revisión del usuario antes de enviar.
+1. Extensión de Chrome que complete la postulación sencilla desde la sesión del propio usuario, sin guardar contraseñas.
+2. Soporte para los sistemas de empresas más usados, con revisión del usuario antes de enviar.

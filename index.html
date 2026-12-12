@@ -601,18 +601,47 @@ function nameFromFile(fn){
   if(!n||n.length<3)return null;
   return n.split(' ').slice(0,3).map(w=>w[0].toUpperCase()+w.slice(1).toLowerCase()).join(' ');
 }
-function handle(f){
+function applyProfile(p){
+  const n=p.name||nameFromFile(file.files[0]?.name||'')||'Tu nombre';
+  $('#pName').textContent=n;$('#face').textContent=n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  if(p.headline)$('#pHeadline').textContent=p.headline;
+  if(p.skills?.length){state.skills=p.skills;renderChips('skills',$('#skills'))}
+  if(p.roles?.length){state.roles=p.roles;renderChips('roles',$('#roles'))}
+  if(p.yearsExperience!=null)$('#exp').value=p.yearsExperience;
+  const refs=[...(p.links||[])];if(p.email)refs.unshift(p.email);if(p.phone)refs.splice(1,0,p.phone);
+  if(refs.length)$('#refs').value=refs.join('\n');
+  $('#pTag').textContent='Desde tu CV';$('#pTag').className='pill ok';
+}
+function logLine(t,ok=true){$('#parseLog').insertAdjacentHTML('beforeend',`<li>${ok?ICON_OK:''}${esc(t)}</li>`)}
+async function handle(f){
   if(f.size>5*1024*1024){toast('Ese archivo pesa más de 5 MB. Probá exportarlo de nuevo en PDF.');return}
   $('#dropTitle').textContent=f.name;$('#dropSub').textContent='Leyendo…';
   const log=$('#parseLog');log.innerHTML='';
-  const lines=['Encontramos 3 experiencias laborales','Detectamos 8 herramientas','Idiomas: español nativo, inglés intermedio','Armamos tu perfil. Revisalo y corregí lo que haga falta.'];
-  lines.forEach((l,i)=>setTimeout(()=>{log.insertAdjacentHTML('beforeend',`<li>${ICON_OK}${esc(l)}</li>`);if(i===lines.length-1){
+  try{
+    const fd=new FormData();fd.append('cv',f);
+    const r=await fetch('/api/parse-cv',{method:'POST',body:fd});
+    if(!r.ok){const e=await r.json().catch(()=>({}));throw Object.assign(new Error(e.error||'Error'),{api:true})}
+    const {profile:p}=await r.json();
+    applyProfile(p);
+    logLine(`Encontramos ${p.skills?.length||0} herramientas`);
+    if(p.yearsExperience)logLine(`Calculamos unos ${p.yearsExperience} años de experiencia`);
+    if(p.languages?.length)logLine('Idiomas: '+p.languages.map(l=>`${l.name} (${l.level})`).join(', '));
+    if(p.missing?.length)logLine('No encontramos: '+p.missing.join(', ')+'. Completalo a mano.',false);
+    else logLine('Revisalo y corregí lo que haga falta.');
     $('#dropSub').textContent='Listo · tocá para cambiar el archivo';
-    const n=nameFromFile(f.name);
-    if(n){$('#pName').textContent=n;$('#face').textContent=n.split(' ').map(w=>w[0]).slice(0,2).join('');}
-    $('#pTag').textContent='Desde tu CV';$('#pTag').className='pill ok';
-    toast('Perfil listo. En el prototipo los datos son de muestra.');
-  }},reduce?0:(i+1)*650));
+    toast('Perfil armado desde tu CV.');
+  }catch(e){
+    if(e.api){$('#dropSub').textContent='No se pudo leer';logLine(e.message,false);toast(e.message);return}
+    // Sin servidor (por ejemplo en GitHub Pages): mostramos el flujo con datos de muestra
+    const lines=['Encontramos 3 experiencias laborales','Detectamos 8 herramientas','Idiomas: español nativo, inglés intermedio','Armamos tu perfil. Revisalo y corregí lo que haga falta.'];
+    lines.forEach((l,i)=>setTimeout(()=>{logLine(l);if(i===lines.length-1){
+      $('#dropSub').textContent='Listo · tocá para cambiar el archivo';
+      const n=nameFromFile(f.name);
+      if(n){$('#pName').textContent=n;$('#face').textContent=n.split(' ').map(w=>w[0]).slice(0,2).join('');}
+      $('#pTag').textContent='Desde tu CV';$('#pTag').className='pill ok';
+      toast('Modo demo: sin servidor, los datos son de muestra.');
+    }},reduce?0:(i+1)*650));
+  }
 }
 
 /* ---------- ofertas ---------- */
