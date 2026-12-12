@@ -661,7 +661,7 @@ function extensionProfile(){
 $('#copyProfile').onclick=async()=>{
   const txt=JSON.stringify(extensionProfile(),null,2);
   try{await navigator.clipboard.writeText(txt);toast('Perfil copiado. Pegalo en la extensión.')}
-  catch{const t=$('#refs');toast('No pudimos copiarlo solo. Seleccioná el texto y copialo a mano.');window.prompt&&0}
+  catch{toast('No pudimos copiarlo solo. Probá de nuevo.')}
 };
 
 /* ---------- ofertas ---------- */

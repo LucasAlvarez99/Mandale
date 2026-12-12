@@ -26,8 +26,9 @@ npm test -- ruta/a/cv.pdf   # imprime el perfil que se lee de un CV
 
 ## Próximos pasos
 
-
-2. Soporte para los sistemas de empresas más usados, con revisión del usuario antes de enviar.
+1. Verificar los selectores de la extensión contra LinkedIn real.
+2. Completar postulaciones en sitios de empresas (Workday, Greenhouse, Lever), con revisión antes de enviar.
+3. Que la web y la extensión compartan el perfil sin copiar y pegar.
 
 ## Extensión de Chrome (`extension/`)
 
@@ -49,4 +50,4 @@ Completa las postulaciones sencillas de LinkedIn desde tu propio navegador, con 
 
 **Importante:** automatizar acciones en LinkedIn va contra sus términos y puede llevar a restringir la cuenta. Usalo con tope bajo y bajo tu responsabilidad.
 
-**Estado:** probado contra una página simulada (`npm`-free: `node extension/test/run.js`, requiere Playwright). Los selectores de LinkedIn están juntos en `SEL` dentro de `extension/content.js` y hay que verificarlos contra la página real, porque LinkedIn los cambia seguido.
+**Estado:** probado contra una página simulada (`node extension/test/run.js`, requiere Playwright). Los selectores de LinkedIn están juntos en `SEL` dentro de `extension/content.js` y hay que verificarlos contra la página real, porque LinkedIn los cambia seguido.
